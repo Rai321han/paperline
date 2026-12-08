@@ -401,6 +401,7 @@
 }
 
 .document .diagram-block {
+  position: relative;
   min-height: 150px;
   margin: 1.8em 0;
   overflow: hidden;
@@ -409,6 +410,72 @@
   background:
     linear-gradient(145deg, var(--surface-raised), var(--surface));
   box-shadow: var(--shadow-sm);
+}
+
+.document .diagram-open {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: none;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.document .diagram-block[data-diagram-state="ready"] .diagram-open {
+  display: block;
+}
+
+.document .diagram-open:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -3px;
+}
+
+.document .diagram-copy {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  display: none;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--surface-raised) 88%, transparent);
+  color: var(--muted);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition:
+    color 130ms ease,
+    background-color 130ms ease,
+    border-color 130ms ease;
+}
+
+.document .diagram-block[data-diagram-state="ready"] .diagram-copy {
+  display: inline-flex;
+}
+
+.document .diagram-copy:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-raised);
+  color: var(--text);
+}
+
+.document .diagram-copy.is-copied {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  color: var(--accent);
+}
+
+.document .diagram-copy .icon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.6;
 }
 
 .document .diagram-block[data-diagram-state="ready"] {

@@ -1,3 +1,4 @@
+import { COPY_ICON } from "../lib/icons";
 import { sanitizeDiagramSvg } from "../markdown/sanitize";
 import type { DiagramSource, ResolvedTheme } from "../types";
 
@@ -113,12 +114,12 @@ export class MermaidRenderer {
     stage.innerHTML = svg;
     block.dataset.diagramState = "ready";
     block.removeAttribute("aria-busy");
-    block.setAttribute("tabindex", "0");
-    block.setAttribute("role", "button");
-    block.setAttribute(
-      "aria-label",
-      "Mermaid diagram. Open full screen view.",
+    const copyButton = block.querySelector<HTMLButtonElement>(
+      "[data-copy-diagram]",
     );
+    if (copyButton && !copyButton.querySelector("svg")) {
+      copyButton.insertAdjacentHTML("afterbegin", COPY_ICON);
+    }
     const svgElement = stage.querySelector("svg");
     svgElement?.setAttribute("role", "img");
   }
@@ -149,9 +150,6 @@ export class MermaidRenderer {
     stage.replaceChildren(fallback);
     block.dataset.diagramState = "error";
     block.removeAttribute("aria-busy");
-    block.removeAttribute("tabindex");
-    block.removeAttribute("role");
-    block.setAttribute("aria-label", "Mermaid diagram");
   }
 
   private remember(key: string, svg: string): void {

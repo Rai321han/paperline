@@ -111,7 +111,7 @@ export class PaperlineApp {
   private readonly outline: OutlineController;
   private readonly search: DocumentSearch;
   private readonly mermaid = new MermaidRenderer();
-  private readonly diagramViewer = new DiagramViewer();
+  private readonly diagramViewer: DiagramViewer;
   private readonly unlisteners: UnlistenFn[] = [];
   private readonly compactQuery: MediaQueryList | null;
   private currentDocument: DocumentPayload | null = null;
@@ -126,6 +126,12 @@ export class PaperlineApp {
 
   constructor() {
     this.elements = getElements();
+    this.diagramViewer = new DiagramViewer({
+      copyText,
+      onCopyError: (error) => {
+        this.showToast(errorMessage(error), "error");
+      },
+    });
     this.compactQuery =
       typeof window.matchMedia === "function"
         ? window.matchMedia(COMPACT_QUERY)
@@ -484,10 +490,19 @@ export class PaperlineApp {
       return;
     }
 
+    const copyDiagram = target.closest<HTMLButtonElement>(
+      "[data-copy-diagram]",
+    );
+    if (copyDiagram) {
+      event.preventDefault();
+      void this.copyDiagramSource(copyDiagram);
+      return;
+    }
+
     const diagram = target.closest<HTMLElement>(".diagram-block");
     if (diagram?.dataset.diagramState === "ready") {
       event.preventDefault();
-      this.diagramViewer.open(diagram);
+      this.openDiagram(diagram);
       return;
     }
 
@@ -518,6 +533,42 @@ export class PaperlineApp {
       this.showToast(errorMessage(error), "error");
     });
   };
+
+  private openDiagram(block: HTMLElement): void {
+    this.diagramViewer.open(block, this.diagramSource(block));
+  }
+
+  private diagramSource(block: HTMLElement): string | null {
+    const id = block.dataset.diagramId;
+    return (
+      this.currentDiagrams.find((diagram) => diagram.id === id)?.source ??
+      null
+    );
+  }
+
+  private async copyDiagramSource(
+    button: HTMLButtonElement,
+  ): Promise<void> {
+    const block = button.closest<HTMLElement>(".diagram-block");
+    const source = block ? this.diagramSource(block) : null;
+    if (source === null) {
+      return;
+    }
+
+    try {
+      await copyText(source);
+      button.classList.add("is-copied");
+      button.setAttribute("aria-label", "Copied Mermaid source");
+      button.title = "Copied";
+      window.setTimeout(() => {
+        button.classList.remove("is-copied");
+        button.setAttribute("aria-label", "Copy Mermaid source");
+        button.title = "Copy Mermaid source";
+      }, 1400);
+    } catch (error) {
+      this.showToast(errorMessage(error), "error");
+    }
+  }
 
   private async copyCodeBlock(button: HTMLButtonElement): Promise<void> {
     const block = button.closest<HTMLElement>("[data-code-block]");
@@ -672,18 +723,6 @@ export class PaperlineApp {
     if (this.diagramViewer.isOpen()) {
       this.diagramViewer.handleKeyDown(event);
       return;
-    }
-
-    const target = event.target;
-    if (target instanceof Element) {
-      const diagram = target.closest<HTMLElement>(
-        '.diagram-block[data-diagram-state="ready"]',
-      );
-      if (diagram && (event.key === "Enter" || event.key === " ")) {
-        event.preventDefault();
-        this.diagramViewer.open(diagram);
-        return;
-      }
     }
 
     const action = getShortcutAction(event);

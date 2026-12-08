@@ -968,6 +968,22 @@
   font-size: 11.5px;
 }
 
+.diagram-copy-button {
+  height: 32px;
+  padding: 0 10px;
+  font-size: 11.5px;
+}
+
+.diagram-copy-button .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.diagram-copy-button.is-copied {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  color: var(--accent);
+}
+
 .diagram-viewer-divider {
   width: 1px;
   height: 20px;

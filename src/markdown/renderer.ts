@@ -5,6 +5,7 @@ import MarkdownIt, {
   type MarkdownIt as MarkdownItInstance,
   type Token,
 } from "markdown-it";
+import { COPY_ICON } from "../lib/icons";
 import { HeadingSlugger } from "../lib/slug";
 import { escapeHtml } from "../lib/text";
 import type { DiagramSource } from "../types";
@@ -18,8 +19,6 @@ export interface RenderResult {
   html: string;
   diagrams: DiagramSource[];
 }
-
-const COPY_ICON = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
 
 function renderPlainFence(token: Token): string {
   const info = token.info.trim();
@@ -76,7 +75,7 @@ export class MarkdownRenderer {
         diagramCount += 1;
         const id = `diagram-${diagramCount}`;
         diagrams.push({ id, source: token.content.trimEnd() });
-        return `<figure class="diagram-block" data-diagram-id="${id}" data-diagram-state="pending" aria-busy="true" aria-label="Mermaid diagram"><div class="diagram-stage"><div class="diagram-loading" role="status"><span class="spinner" aria-hidden="true"></span><span>Rendering diagram</span></div></div></figure>`;
+        return `<figure class="diagram-block" data-diagram-id="${id}" data-diagram-state="pending" aria-busy="true" aria-label="Mermaid diagram"><div class="diagram-stage"><div class="diagram-loading" role="status"><span class="spinner" aria-hidden="true"></span><span>Rendering diagram</span></div></div><button class="diagram-open" type="button" data-open-diagram aria-label="Open Mermaid diagram full screen" title="Open full screen"></button><button class="diagram-copy" type="button" data-copy-diagram aria-label="Copy Mermaid source" title="Copy Mermaid source">${COPY_ICON}</button></figure>`;
       }
 
       return renderPlainFence(token);

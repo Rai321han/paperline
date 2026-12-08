@@ -81,11 +81,12 @@ describe("MarkdownRenderer", () => {
       { id: "diagram-2", source: "graph TD\n  C --> D" },
     ]);
     expect(element.querySelectorAll(".diagram-block")).toHaveLength(2);
-    expect(
-      element.querySelector('[data-diagram-id="diagram-1"]')?.getAttribute(
-        "data-diagram-state",
-      ),
-    ).toBe("pending");
+    const first = element.querySelector<HTMLElement>(
+      '[data-diagram-id="diagram-1"]',
+    );
+    expect(first?.getAttribute("data-diagram-state")).toBe("pending");
+    expect(first?.querySelector("[data-open-diagram]")).not.toBeNull();
+    expect(first?.querySelector("[data-copy-diagram]")).not.toBeNull();
     expect(element.querySelector(".diagram-block svg")).toBeNull();
   });
 

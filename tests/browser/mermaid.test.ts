@@ -17,7 +17,10 @@ describe("MermaidRenderer", () => {
     const block = article.querySelector<HTMLElement>(".diagram-block");
     expect(block?.dataset.diagramState).toBe("ready");
     expect(block?.hasAttribute("aria-busy")).toBe(false);
-    const svg = block?.querySelector("svg");
+    expect(
+      block?.querySelector("[data-copy-diagram] svg"),
+    ).not.toBeNull();
+    const svg = block?.querySelector(".diagram-stage svg");
     expect(svg).not.toBeNull();
     expect(svg?.getAttribute("role")).toBe("img");
     expect(svg?.querySelector("script")).toBeNull();

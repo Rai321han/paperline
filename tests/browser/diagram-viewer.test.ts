@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { DiagramViewer } from "../../src/document/diagram-viewer";
 
 let viewer: DiagramViewer | null = null;
@@ -132,6 +132,29 @@ describe("DiagramViewer", () => {
       }),
     );
     expect(zoomValue(overlay)).toBeGreaterThan(beforeWheel);
+  });
+
+
+  it("copies the Mermaid source from the viewer toolbar", async () => {
+    const block = createDiagramBlock();
+    const copyText = vi.fn(async () => undefined);
+    viewer = new DiagramViewer({ copyText });
+    viewer.open(block, "flowchart LR\n  A --> B");
+
+    const overlay = document.querySelector<HTMLElement>("#diagram-viewer");
+    const copyButton = overlay?.querySelector<HTMLButtonElement>(
+      '[data-viewer-action="copy"]',
+    );
+    copyButton?.click();
+
+    await vi.waitFor(() => {
+      expect(copyText).toHaveBeenCalledWith("flowchart LR\n  A --> B");
+    });
+    expect(copyButton?.textContent).toContain("Copied");
+
+    viewer.close();
+    viewer.open(block, "flowchart LR\n  B --> C");
+    expect(copyButton?.textContent).toContain("Copy");
   });
 
   it("does nothing when there is no rendered diagram", () => {

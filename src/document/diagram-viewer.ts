@@ -1,3 +1,5 @@
+import { COPY_ICON } from "../lib/icons";
+
 const MIN_SCALE = 0.2;
 const MAX_SCALE = 8;
 const ZOOM_STEP = 1.25;
@@ -9,6 +11,11 @@ const PAN_MARGIN = 72;
 interface Point {
   x: number;
   y: number;
+}
+
+export interface DiagramViewerOptions {
+  copyText?: (text: string) => Promise<void>;
+  onCopyError?: (error: unknown) => void;
 }
 
 interface PinchState {
@@ -27,7 +34,11 @@ export class DiagramViewer {
   private readonly zoomInButton: HTMLButtonElement;
   private readonly zoomOutButton: HTMLButtonElement;
   private readonly resetButton: HTMLButtonElement;
+  private readonly copyButton: HTMLButtonElement;
+  private readonly copyLabel: HTMLElement;
   private readonly closeButton: HTMLButtonElement;
+  private readonly copyText: ((text: string) => Promise<void>) | null;
+  private readonly onCopyError: ((error: unknown) => void) | null;
   private readonly app: HTMLElement | null;
   private readonly pointers = new Map<number, Point>();
   private visible = false;
@@ -41,8 +52,13 @@ export class DiagramViewer {
   private diagramWidth = 0;
   private diagramHeight = 0;
   private svgElement: SVGSVGElement | null = null;
+  private source: string | null = null;
+  private copyTimer: number | null = null;
 
-  constructor(doc: Document = document) {
+  constructor(options: DiagramViewerOptions = {}) {
+    const doc = document;
+    this.copyText = options.copyText ?? null;
+    this.onCopyError = options.onCopyError ?? null;
     this.overlay = doc.createElement("div");
     this.overlay.id = "diagram-viewer";
     this.overlay.className = "diagram-viewer";
@@ -56,7 +72,12 @@ export class DiagramViewer {
           <span class="eyebrow">Diagram</span>
           <span class="diagram-zoom-label" aria-live="polite">100%</span>
         </div>
-        <div class="diagram-viewer-actions" role="group" aria-label="Zoom controls">
+        <div class="diagram-viewer-actions" role="group" aria-label="Diagram controls">
+          <button class="button button-quiet diagram-copy-button" type="button" data-viewer-action="copy" aria-label="Copy Mermaid source" title="Copy Mermaid source">
+            ${COPY_ICON}
+            <span>Copy</span>
+          </button>
+          <span class="diagram-viewer-divider" aria-hidden="true"></span>
           <button class="icon-button" type="button" data-viewer-action="zoom-out" aria-label="Zoom out" title="Zoom out">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="11" cy="11" r="7"></circle>
@@ -112,6 +133,14 @@ export class DiagramViewer {
       this.overlay.querySelector('[data-viewer-action="fit"]'),
       "fit button",
     );
+    this.copyButton = requireElement<HTMLButtonElement>(
+      this.overlay.querySelector('[data-viewer-action="copy"]'),
+      "copy button",
+    );
+    this.copyLabel = requireElement<HTMLElement>(
+      this.copyButton.querySelector("span"),
+      "copy button label",
+    );
     this.closeButton = requireElement<HTMLButtonElement>(
       this.overlay.querySelector('[data-viewer-action="close"]'),
       "close button",
@@ -125,12 +154,14 @@ export class DiagramViewer {
     return this.visible;
   }
 
-  open(block: HTMLElement): void {
+  open(block: HTMLElement, source: string | null = null): void {
     const svg = block.querySelector<SVGSVGElement>(".diagram-stage svg");
     if (!svg) {
       return;
     }
 
+    this.source = source;
+    this.resetCopyState();
     const size = measureDiagram(svg);
     const clone = svg.cloneNode(true) as SVGSVGElement;
     clone.removeAttribute("style");
@@ -163,6 +194,8 @@ export class DiagramViewer {
     this.content.replaceChildren();
     this.svgElement = null;
     this.renderedScale = 0;
+    this.source = null;
+    this.resetCopyState();
     this.pointers.clear();
     this.pinch = null;
     this.panPoint = null;
@@ -227,6 +260,7 @@ export class DiagramViewer {
 
   destroy(): void {
     window.removeEventListener("resize", this.handleResize);
+    this.clearCopyTimer();
     this.close();
     this.overlay.remove();
   }
@@ -240,6 +274,9 @@ export class DiagramViewer {
     });
     this.resetButton.addEventListener("click", () => {
       this.fit();
+    });
+    this.copyButton.addEventListener("click", () => {
+      void this.copySource();
     });
     this.closeButton.addEventListener("click", () => {
       this.close();
@@ -477,6 +514,50 @@ export class DiagramViewer {
     this.translateX = center.x - contentX * nextScale;
     this.translateY = center.y - contentY * nextScale;
     this.applyTransform();
+  }
+
+  private async copySource(): Promise<void> {
+    const source = this.source;
+    if (source === null) {
+      return;
+    }
+
+    try {
+      if (this.copyText) {
+        await this.copyText(source);
+      } else {
+        await navigator.clipboard.writeText(source);
+      }
+
+      this.copyButton.classList.add("is-copied");
+      this.copyLabel.textContent = "Copied";
+      this.copyButton.setAttribute("aria-label", "Copied Mermaid source");
+      this.clearCopyTimer();
+      this.copyTimer = window.setTimeout(() => {
+        this.copyTimer = null;
+        this.resetCopyState();
+      }, 1400);
+    } catch (error) {
+      if (this.onCopyError) {
+        this.onCopyError(error);
+      } else {
+        console.warn("Could not copy Mermaid source.", error);
+      }
+    }
+  }
+
+  private resetCopyState(): void {
+    this.clearCopyTimer();
+    this.copyButton.classList.remove("is-copied");
+    this.copyLabel.textContent = "Copy";
+    this.copyButton.setAttribute("aria-label", "Copy Mermaid source");
+  }
+
+  private clearCopyTimer(): void {
+    if (this.copyTimer !== null) {
+      window.clearTimeout(this.copyTimer);
+      this.copyTimer = null;
+    }
   }
 
   private trapFocus(event: KeyboardEvent): void {
