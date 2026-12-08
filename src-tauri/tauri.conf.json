@@ -47,6 +47,10 @@
         "description": "Markdown document",
         "mimeType": "text/markdown",
         "role": "Viewer"
+      },
+      {
+        "ext": ["md", "markdown", "mdown", "mkd"],
+        "mimeType": "text/x-markdown"
       }
     ]
   }

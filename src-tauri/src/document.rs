@@ -135,13 +135,32 @@ pub fn read_document_at(path: &Path) -> Result<DocumentPayload, DocumentError> {
     })
 }
 
-pub fn find_document_in_args<I, S>(args: I) -> Option<PathBuf>
+fn path_from_argument(argument: &OsStr, cwd: Option<&Path>) -> PathBuf {
+    if let Some(value) = argument.to_str() {
+        if value.len() >= 5 && value[..5].eq_ignore_ascii_case("file:") {
+            if let Some(path) = url::Url::parse(value)
+                .ok()
+                .and_then(|url| url.to_file_path().ok())
+            {
+                return path;
+            }
+        }
+    }
+
+    let path = PathBuf::from(argument);
+    match cwd {
+        Some(cwd) if path.is_relative() => cwd.join(path),
+        _ => path,
+    }
+}
+
+pub fn find_document_in_args<I, S>(args: I, cwd: Option<&Path>) -> Option<PathBuf>
 where
     I: IntoIterator<Item = S>,
     S: AsRef<OsStr>,
 {
     args.into_iter().find_map(|argument| {
-        let candidate = PathBuf::from(argument.as_ref());
+        let candidate = path_from_argument(argument.as_ref(), cwd);
         if !is_supported_document(&candidate) {
             return None;
         }
@@ -228,18 +247,50 @@ mod tests {
         let directory = TempDir::new().expect("tempdir");
         let path = write_file(&directory, "startup.md", b"# Startup");
 
-        let found = find_document_in_args([
-            OsStr::new("--flag"),
-            OsStr::new("notes.txt"),
-            path.as_os_str(),
-        ]);
+        let found = find_document_in_args(
+            [
+                OsStr::new("--flag"),
+                OsStr::new("notes.txt"),
+                path.as_os_str(),
+            ],
+            None,
+        );
+
+        assert_eq!(found.as_deref(), Some(path.as_path()));
+    }
+
+    #[test]
+    fn resolves_relative_arguments_against_the_forwarded_directory() {
+        let directory = TempDir::new().expect("tempdir");
+        let path = write_file(&directory, "relative.md", b"# Relative");
+
+        let found = find_document_in_args(
+            [OsStr::new("relative.md")],
+            Some(directory.path()),
+        );
+
+        assert_eq!(found.as_deref(), Some(path.as_path()));
+    }
+
+    #[test]
+    fn reads_documents_from_file_uris() {
+        let directory = TempDir::new().expect("tempdir");
+        let path = write_file(&directory, "uri.md", b"# URI");
+        let uri = url::Url::from_file_path(&path)
+            .expect("file url")
+            .to_string();
+
+        let found = find_document_in_args([OsStr::new(&uri)], None);
 
         assert_eq!(found.as_deref(), Some(path.as_path()));
     }
 
     #[test]
     fn ignores_non_utf8_argument_paths() {
-        let found = find_document_in_args([OsStr::new("notes.md"), OsStr::new("missing.md")]);
+        let found = find_document_in_args(
+            [OsStr::new("notes.md"), OsStr::new("missing.md")],
+            None,
+        );
         assert!(found.is_none());
     }
 }

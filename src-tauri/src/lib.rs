@@ -74,11 +74,13 @@ fn focus_main_window(app: &tauri::AppHandle) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let startup_document = find_document_in_args(std::env::args_os().skip(1));
+    let startup_document = find_document_in_args(std::env::args_os().skip(1), None);
 
     let builder = tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
-            if let Some(path) = find_document_in_args(argv.iter().skip(1)) {
+        .plugin(tauri_plugin_single_instance::init(|app, argv, cwd| {
+            if let Some(path) =
+                find_document_in_args(argv.iter().skip(1), Some(std::path::Path::new(&cwd)))
+            {
                 app.state::<PendingDocument>().set(path);
                 let _ = app.emit("paperline-document-requested", ());
             }
