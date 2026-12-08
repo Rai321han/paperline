@@ -159,44 +159,6 @@
               </p>
             </section>
 
-            <section class="appearance-controls" aria-labelledby="appearance-heading">
-              <div class="sidebar-heading-row">
-                <h2 id="appearance-heading" class="eyebrow">Appearance</h2>
-              </div>
-              <div class="appearance-mode">
-                <label class="appearance-label" for="bg-mode-select">Background:</label>
-                <select id="bg-mode-select" class="appearance-select">
-                  <option value="solid">Solid</option>
-                  <option value="translucent">Translucent</option>
-                  <option value="transparent">Transparent</option>
-                </select>
-              </div>
-              <div class="appearance-opacity">
-                <label class="appearance-label" for="bg-opacity-slider">Opacity:</label>
-                <input
-                  type="range"
-                  id="bg-opacity-slider"
-                  min="0"
-                  max="100"
-                  value="100"
-                  class="appearance-slider"
-                />
-                <span id="bg-opacity-value">100%</span>
-              </div>
-              <div class="appearance-blur">
-                <label class="appearance-label" for="bg-blur-slider">Blur:</label>
-                <input
-                  type="range"
-                  id="bg-blur-slider"
-                  min="0"
-                  max="40"
-                  value="0"
-                  class="appearance-slider"
-                />
-                <span id="bg-blur-value">0px</span>
-              </div>
-            </section>
-
             <section class="reading-controls" aria-labelledby="reading-heading">
               <div class="sidebar-heading-row">
                 <h2 id="reading-heading" class="eyebrow">Reading</h2>
@@ -237,22 +199,26 @@
                 >
                   A+
                 </button>
-                <select
-                  id="font-family-select"
-                  class="font-family-select-input"
-                  aria-label="Font family"
-                >
-                  <option value="system">System</option>
-                  <option value="inter">Inter</option>
-                  <option value="serif">Serif</option>
-                  <option value="bengali">Bengali</option>
-                  <option value="mono">Mono</option>
-                </select>
+              </div>
+              <div class="font-select">
+                <label class="font-select-label" for="font-family-select">
+                  Font
+                </label>
+                <div class="font-select-control">
+                  <select
+                    id="font-family-select"
+                    class="font-family-select-input"
+                    aria-label="Font family"
+                  >
+                    <option value="system">System</option>
+                    <option value="inter">Inter</option>
+                    <option value="serif">Serif</option>
+                    <option value="bengali">Bengali</option>
+                    <option value="mono">Mono</option>
+                  </select>
+                </div>
               </div>
             </section>
-            <div class="font-family-legacy" style="display:none">
-              <span>Font family saved in preferences.</span>
-            </div>
           </div>
         </aside>
 

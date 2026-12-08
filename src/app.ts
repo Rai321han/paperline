@@ -38,7 +38,6 @@ import type {
   DiagramSource,
   DocumentPayload,
   FontFamily,
-  BackgroundMode,
   Preferences,
   RecentDocument,
   ResolvedTheme,
@@ -53,6 +52,13 @@ const THEME_LABELS: Record<ThemePreference, string> = {
 };
 
 const THEME_ORDER: ThemePreference[] = ["system", "light", "dark"];
+const READING_FONTS: Record<FontFamily, string> = {
+  system: `ui-serif, "Iowan Old Style", "Palatino Linotype", Georgia, "Noto Serif Bengali Variable", serif`,
+  inter: `"Inter Variable", "Noto Serif Bengali Variable", ui-sans-serif, system-ui, sans-serif`,
+  serif: `"Source Serif 4 Variable", "Noto Serif Bengali Variable", "Iowan Old Style", "Palatino Linotype", Georgia, serif`,
+  bengali: `"Noto Serif Bengali Variable", "Iowan Old Style", "Palatino Linotype", Georgia, serif`,
+  mono: `"JetBrains Mono Variable", "SFMono-Regular", Consolas, "Liberation Mono", monospace`,
+};
 const COMPACT_QUERY = "(max-width: 900px)";
 const MAX_CONTENT_WIDTH = 880;
 const STANDARD_CONTENT_WIDTH = 720;
@@ -93,11 +99,6 @@ interface AppElements {
   dropOverlay: HTMLDivElement;
   toast: HTMLDivElement;
   fontFamilySelect: HTMLSelectElement;
-  bgModeSelect: HTMLSelectElement;
-  bgOpacitySlider: HTMLInputElement;
-  bgBlurSlider: HTMLInputElement;
-  bgOpacityValue: HTMLSpanElement;
-  bgBlurValue: HTMLSpanElement;
 }
 
 export class PaperlineApp {
@@ -147,16 +148,10 @@ export class PaperlineApp {
     // Initialize UI control values from preferences
     this.elements.fontFamilySelect.value =
       this.preferences.get().fontFamily;
-    this.elements.bgModeSelect.value =
-      this.preferences.get().backgroundMode;
-    this.elements.bgOpacitySlider.value = String(
-      this.preferences.get().backgroundOpacity,
-    );
-    this.elements.bgOpacityValue.textContent = `${this.preferences.get().backgroundOpacity}%`;
-    this.elements.bgBlurSlider.value = String(
-      this.preferences.get().blurStrength,
-    );
-    this.elements.bgBlurValue.textContent = `${this.preferences.get().blurStrength}px`;
+
+    this.recents.subscribe(() => {
+      this.renderRecents();
+    });
 
     this.preferences.subscribe((preferences) => {
       this.theme.setFromPreferences(preferences);
@@ -165,11 +160,6 @@ export class PaperlineApp {
 
       // Sync UI control values when preferences change
       this.elements.fontFamilySelect.value = preferences.fontFamily;
-      this.elements.bgModeSelect.value = preferences.backgroundMode;
-      this.elements.bgOpacitySlider.value = String(preferences.backgroundOpacity);
-      this.elements.bgOpacityValue.textContent = `${preferences.backgroundOpacity}%`;
-      this.elements.bgBlurSlider.value = String(preferences.blurStrength);
-      this.elements.bgBlurValue.textContent = `${preferences.blurStrength}px`;
     });
 
     this.theme.subscribe((resolved) => {
@@ -225,34 +215,6 @@ export class PaperlineApp {
       }
       const value = target.value;
       this.preferences.update({ fontFamily: value as FontFamily });
-    });
-    this.elements.bgModeSelect.addEventListener("change", (event) => {
-      const target = event.target as HTMLSelectElement | null;
-      if (!target) {
-        return;
-      }
-      const value = target.value;
-      this.preferences.update({ backgroundMode: value as BackgroundMode });
-    });
-    this.elements.bgOpacitySlider.addEventListener("input", (event) => {
-      const target = event.target as HTMLInputElement | null;
-      if (!target) {
-        return;
-      }
-      const value = Math.round(
-        (target.valueAsNumber / 100) * 100,
-      );
-      this.preferences.update({ backgroundOpacity: value });
-      this.elements.bgOpacityValue.textContent = `${value}%`;
-    });
-    this.elements.bgBlurSlider.addEventListener("input", (event) => {
-      const target = event.target as HTMLInputElement | null;
-      if (!target) {
-        return;
-      }
-      const value = Math.round(Number(target.value));
-      this.preferences.update({ blurStrength: value });
-      this.elements.bgBlurValue.textContent = `${value}px`;
     });
     this.elements.widthToggle.addEventListener("click", () => {
       this.toggleContentWidth();
@@ -349,9 +311,10 @@ export class PaperlineApp {
 
     this.takingPendingDocument = true;
     try {
-      const path = await takeStartupDocument();
-      if (path) {
+      let path = await takeStartupDocument();
+      while (path) {
         await this.openDocument(path);
+        path = await takeStartupDocument();
       }
     } catch (error) {
       this.showToast(errorMessage(error), "error");
@@ -850,45 +813,10 @@ export class PaperlineApp {
       `${preferences.contentWidth}px`,
     );
 
-    // Font family overrides
-    switch (preferences.fontFamily) {
-      case "system":
-        // Reset to CSS defaults (tokens.css already sets these)
-        break;
-      case "inter":
-        root.style.setProperty(
-          "--font-ui",
-          `'"Inter Variable", "Noto Serif Bengali Variable", ui-sans-serif, system-ui, sans-serif'`,
-        );
-        break;
-      case "serif":
-        root.style.setProperty(
-          "--font-reading",
-          `'"Source Serif 4 Variable", "Noto Serif Bengali Variable", "Iowan Old Style", "Palatino Linotype", Georgia, serif'`,
-        );
-        break;
-      case "bengali":
-        root.style.setProperty(
-          "--font-ui",
-          `'"Noto Serif Bengali Variable", ui-sans-serif, system-ui, sans-serif'`,
-        );
-        root.style.setProperty(
-          "--font-reading",
-          `'"Noto Serif Bengali Variable", "Iowan Old Style", "Palatino Linotype", Georgia, serif'`,
-        );
-        break;
-      case "mono":
-        root.style.setProperty(
-          "--font-mono",
-          `'"JetBrains Mono Variable", "SFMono-Regular", Consolas, "Liberation Mono", monospace'`,
-        );
-        break;
-    }
-
-    // Background mode & transparency
-    root.style.setProperty("--app-bg-mode", preferences.backgroundMode);
-    root.style.setProperty("--app-bg-opacity", `${preferences.backgroundOpacity}`);
-    root.style.setProperty("--app-bg-blur", `${preferences.blurStrength}px`);
+    root.style.setProperty(
+      "--font-reading",
+      READING_FONTS[preferences.fontFamily],
+    );
 
     this.elements.fontSizeLabel.textContent = String(preferences.fontSize);
     const isWide = preferences.contentWidth >= MAX_CONTENT_WIDTH;
@@ -1041,11 +969,6 @@ function getElements(): AppElements {
     dropOverlay: byId<HTMLDivElement>("drop-overlay"),
     toast: byId<HTMLDivElement>("toast"),
     fontFamilySelect: byId<HTMLSelectElement>("font-family-select"),
-    bgModeSelect: byId<HTMLSelectElement>("bg-mode-select"),
-    bgOpacitySlider: byId<HTMLInputElement>("bg-opacity-slider"),
-    bgBlurSlider: byId<HTMLInputElement>("bg-blur-slider"),
-    bgOpacityValue: byId<HTMLElement>("bg-opacity-value"),
-    bgBlurValue: byId<HTMLElement>("bg-blur-value"),
   };
 }
 

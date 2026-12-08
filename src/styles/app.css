@@ -20,8 +20,6 @@
   padding: 0 18px;
   border-bottom: 1px solid var(--border);
   background: var(--topbar-bg);
-  backdrop-filter: blur(var(--app-bg-blur, 18px)) saturate(1.2);
-  -webkit-backdrop-filter: blur(var(--app-bg-blur, 18px)) saturate(1.2);
 }
 
 .topbar-start,
@@ -533,6 +531,67 @@
   font-size: 9.5px;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
+}
+
+.font-select {
+  margin-top: 9px;
+}
+
+.font-select-label {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.font-select-control {
+  position: relative;
+}
+
+.font-select-control::after {
+  position: absolute;
+  top: 50%;
+  right: 11px;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid var(--faint);
+  border-bottom: 1.5px solid var(--faint);
+  content: "";
+  pointer-events: none;
+  transform: translateY(-70%) rotate(45deg);
+}
+
+.font-family-select-input {
+  width: 100%;
+  height: 29px;
+  padding: 0 30px 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--surface);
+  color: var(--text-soft);
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 560;
+}
+
+.font-family-select-input:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.font-family-select-input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.font-family-select-input option {
+  background: var(--surface-raised);
+  color: var(--text);
 }
 
 .reader {

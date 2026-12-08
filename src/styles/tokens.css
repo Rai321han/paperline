@@ -103,8 +103,4 @@
   --focus: rgba(217, 151, 99, 0.5);
   --glow-a: rgba(129, 83, 42, 0.16);
   --glow-b: rgba(189, 129, 72, 0.06);
-  /* Background mode & transparency controls (applied via JS) */
-  --app-bg-mode: solid;
-  --app-bg-opacity: 100;
-  --app-bg-blur: 0;
 }

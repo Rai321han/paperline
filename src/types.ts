@@ -2,7 +2,6 @@ export type ThemePreference = "system" | "light" | "dark";
 export type ResolvedTheme = "light" | "dark";
 
 export type FontFamily = "system" | "inter" | "serif" | "bengali" | "mono";
-export type BackgroundMode = "solid" | "translucent" | "transparent";
 
 export interface Preferences {
   theme: ThemePreference;
@@ -11,9 +10,6 @@ export interface Preferences {
   contentWidth: number;
   sidebarVisible: boolean;
   fontFamily: FontFamily;
-  backgroundMode: BackgroundMode;
-  backgroundOpacity: number;
-  blurStrength: number;
 }
 
 export interface RecentDocument {

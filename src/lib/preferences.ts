@@ -8,10 +8,7 @@ export const DEFAULT_PREFERENCES: Readonly<Preferences> = Object.freeze({
   lineHeight: 1.72,
   contentWidth: 720,
   sidebarVisible: true,
-  fontFamily: "inter",
-  backgroundMode: "solid",
-  backgroundOpacity: 100,
-  blurStrength: 0,
+  fontFamily: "serif",
 });
 
 type StorageLike = Pick<Storage, "getItem" | "setItem">;
@@ -44,16 +41,6 @@ export function normalizePreferences(value: unknown): Preferences {
     ? (rawFontFamily as "system" | "inter" | "serif" | "bengali" | "mono")
     : DEFAULT_PREFERENCES.fontFamily;
 
-  // Clamp numeric values with sensible ranges
-  const backgroundOpacity = Math.min(
-    100,
-    Math.max(0, finiteNumber(candidate.backgroundOpacity, DEFAULT_PREFERENCES.backgroundOpacity)),
-  );
-  const blurStrength = Math.min(
-    40,
-    Math.max(0, finiteNumber(candidate.blurStrength, DEFAULT_PREFERENCES.blurStrength)),
-  );
-
   return {
     theme,
     fontSize: Math.round(
@@ -80,14 +67,6 @@ export function normalizePreferences(value: unknown): Preferences {
         ? candidate.sidebarVisible
         : DEFAULT_PREFERENCES.sidebarVisible,
     fontFamily,
-    backgroundMode:
-      ["solid", "translucent", "transparent"].includes(
-        candidate.backgroundMode as string,
-      )
-        ? (candidate.backgroundMode as "solid" | "translucent" | "transparent")
-        : DEFAULT_PREFERENCES.backgroundMode,
-    backgroundOpacity,
-    blurStrength,
   };
 }
 
