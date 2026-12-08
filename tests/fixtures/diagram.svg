@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="180" viewBox="0 0 720 180">
+  <rect width="720" height="180" rx="18" fill="#f1e8d8"/>
+  <path d="M58 90h110" stroke="#a76a3d" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="48" cy="90" r="18" fill="#a76a3d"/>
+  <circle cx="180" cy="90" r="18" fill="#a76a3d"/>
+  <path d="M240 90h110" stroke="#7d8b74" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="222" cy="90" r="18" fill="#7d8b74"/>
+  <circle cx="356" cy="90" r="18" fill="#7d8b74"/>
+  <path d="M416 90h110" stroke="#4b5563" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="398" cy="90" r="18" fill="#4b5563"/>
+  <circle cx="532" cy="90" r="18" fill="#4b5563"/>
+  <path d="m552 78 18 12-18 12" fill="none" stroke="#4b5563" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="48" y="140" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#4b3527">Write</text>
+  <text x="236" y="140" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#4b3527">Preview</text>
+  <text x="422" y="140" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#4b3527">Keep</text>
+</svg>

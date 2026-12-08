@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f3ec" />
+    <meta
+      name="description"
+      content="Paperline is a quiet, offline Markdown reader for Linux."
+    />
+    <title>Paperline</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#reader">Skip to document</a>
+
+    <div id="app" class="app-shell">
+      <header class="topbar">
+        <div class="topbar-start">
+          <button
+            id="sidebar-toggle"
+            class="icon-button"
+            type="button"
+            aria-label="Hide contents"
+            aria-controls="sidebar"
+            aria-expanded="true"
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+              <path d="M9 4v16"></path>
+            </svg>
+          </button>
+
+          <div class="brand" aria-label="Paperline">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32">
+                <path
+                  d="M7 3.75h12.75L25 9v19.25H7z"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linejoin="round"
+                ></path>
+                <path
+                  d="M19.75 3.75V9H25"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linejoin="round"
+                ></path>
+                <path
+                  d="M11 14.25h9.5M11 18h9.5M11 21.75h6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                ></path>
+              </svg>
+            </span>
+            <span class="brand-name">Paperline</span>
+          </div>
+        </div>
+
+        <div class="document-meta">
+          <span id="document-title" class="document-title">Paperline</span>
+          <span id="document-detail" class="document-detail"
+            >A quiet place to read Markdown</span
+          >
+        </div>
+
+        <div class="topbar-actions">
+          <button
+            id="theme-toggle"
+            class="button button-quiet theme-button"
+            type="button"
+            aria-label="Theme: System"
+            title="Change theme"
+          >
+            <svg
+              class="icon theme-icon theme-icon-light"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4"></circle>
+              <path
+                d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"
+              ></path>
+            </svg>
+            <svg
+              class="icon theme-icon theme-icon-dark"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path d="M20.5 15.2A8.4 8.4 0 0 1 8.8 3.5 8.5 8.5 0 1 0 20.5 15.2Z"></path>
+            </svg>
+            <span id="theme-label">System</span>
+          </button>
+
+          <button
+            id="open-button"
+            class="button button-primary"
+            type="button"
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4l2 2h8a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"
+              ></path>
+            </svg>
+            <span>Open</span>
+          </button>
+        </div>
+      </header>
+
+      <div id="loading-bar" class="loading-bar" hidden></div>
+
+      <div class="workspace">
+        <div
+          id="sidebar-backdrop"
+          class="sidebar-backdrop"
+          aria-hidden="true"
+          hidden
+        ></div>
+
+        <aside id="sidebar" class="sidebar" aria-label="Document navigation">
+          <div class="sidebar-body">
+            <div class="sidebar-heading-row">
+              <p class="eyebrow">Contents</p>
+              <button
+                id="sidebar-close"
+                class="icon-button sidebar-close"
+                type="button"
+                aria-label="Close contents"
+              >
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6 6 18"></path>
+                </svg>
+              </button>
+            </div>
+            <nav id="outline" class="outline" aria-label="Table of contents">
+              <p class="sidebar-empty">No document open.</p>
+            </nav>
+          </div>
+
+          <div class="sidebar-footer">
+            <section class="recent-section" aria-labelledby="recent-heading">
+              <div class="sidebar-heading-row">
+                <h2 id="recent-heading" class="eyebrow">Recent</h2>
+                <button
+                  id="clear-recents"
+                  class="text-button"
+                  type="button"
+                  hidden
+                >
+                  Clear
+                </button>
+              </div>
+              <ul id="recent-list" class="recent-list"></ul>
+              <p id="recent-empty" class="sidebar-empty">
+                Documents you open will appear here.
+              </p>
+            </section>
+
+            <section class="appearance-controls" aria-labelledby="appearance-heading">
+              <div class="sidebar-heading-row">
+                <h2 id="appearance-heading" class="eyebrow">Appearance</h2>
+              </div>
+              <div class="appearance-mode">
+                <label class="appearance-label" for="bg-mode-select">Background:</label>
+                <select id="bg-mode-select" class="appearance-select">
+                  <option value="solid">Solid</option>
+                  <option value="translucent">Translucent</option>
+                  <option value="transparent">Transparent</option>
+                </select>
+              </div>
+              <div class="appearance-opacity">
+                <label class="appearance-label" for="bg-opacity-slider">Opacity:</label>
+                <input
+                  type="range"
+                  id="bg-opacity-slider"
+                  min="0"
+                  max="100"
+                  value="100"
+                  class="appearance-slider"
+                />
+                <span id="bg-opacity-value">100%</span>
+              </div>
+              <div class="appearance-blur">
+                <label class="appearance-label" for="bg-blur-slider">Blur:</label>
+                <input
+                  type="range"
+                  id="bg-blur-slider"
+                  min="0"
+                  max="40"
+                  value="0"
+                  class="appearance-slider"
+                />
+                <span id="bg-blur-value">0px</span>
+              </div>
+            </section>
+
+            <section class="reading-controls" aria-labelledby="reading-heading">
+              <div class="sidebar-heading-row">
+                <h2 id="reading-heading" class="eyebrow">Reading</h2>
+                <button
+                  id="width-toggle"
+                  class="text-button"
+                  type="button"
+                  title="Use wide measure"
+                >
+                  Standard
+                </button>
+              </div>
+              <div class="font-controls" role="group" aria-label="Text size">
+                <button
+                  id="font-decrease"
+                  class="segment-button"
+                  type="button"
+                  aria-label="Decrease text size"
+                  title="Decrease text size"
+                >
+                  A−
+                </button>
+                <button
+                  id="font-reset"
+                  class="segment-button font-size-reset"
+                  type="button"
+                  aria-label="Reset text size"
+                  title="Reset text size"
+                >
+                  <span id="font-size-label">19</span>
+                </button>
+                <button
+                  id="font-increase"
+                  class="segment-button"
+                  type="button"
+                  aria-label="Increase text size"
+                  title="Increase text size"
+                >
+                  A+
+                </button>
+                <select
+                  id="font-family-select"
+                  class="font-family-select-input"
+                  aria-label="Font family"
+                >
+                  <option value="system">System</option>
+                  <option value="inter">Inter</option>
+                  <option value="serif">Serif</option>
+                  <option value="bengali">Bengali</option>
+                  <option value="mono">Mono</option>
+                </select>
+              </div>
+            </section>
+            <div class="font-family-legacy" style="display:none">
+              <span>Font family saved in preferences.</span>
+            </div>
+          </div>
+        </aside>
+
+        <main id="reader" class="reader">
+          <div id="reader-scroll" class="reader-scroll">
+            <section id="empty-state" class="empty-state">
+              <div class="empty-mark" aria-hidden="true">
+                <svg viewBox="0 0 64 64">
+                  <path
+                    d="M14 7.5h25.5L51 19v37.5H14z"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linejoin="round"
+                  ></path>
+                  <path
+                    d="M39.5 7.5V19H51"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linejoin="round"
+                  ></path>
+                  <path
+                    d="M22 27h21M22 34h21M22 41h14"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  ></path>
+                </svg>
+              </div>
+              <p class="eyebrow">Paperline</p>
+              <h1>A quieter place to read Markdown.</h1>
+              <p class="empty-intro">
+                Open a local <code>.md</code> file to read it with careful
+                typography, diagrams, math, and code highlighting. Everything
+                stays on your machine.
+              </p>
+              <button
+                id="empty-open"
+                class="button button-primary button-large"
+                type="button"
+              >
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4l2 2h8a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"
+                  ></path>
+                </svg>
+                <span>Choose a document</span>
+              </button>
+              <p class="drop-hint">
+                or drop a Markdown file anywhere in this window
+              </p>
+
+              <div id="shortcut-list" class="shortcut-grid" aria-label="Shortcuts"></div>
+            </section>
+
+            <article
+              id="document"
+              class="document"
+              aria-label="Markdown document"
+              hidden
+            ></article>
+          </div>
+
+          <form
+            id="search-bar"
+            class="search-bar"
+            role="search"
+            aria-label="Find in document"
+            hidden
+          >
+            <svg class="icon search-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="6.5"></circle>
+              <path d="m15.5 15.5 5 5"></path>
+            </svg>
+            <label class="sr-only" for="search-input">Find in document</label>
+            <input
+              id="search-input"
+              class="search-input"
+              type="search"
+              placeholder="Find in document"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <span id="search-count" class="search-count" aria-live="polite"
+              >0 / 0</span
+            >
+            <div class="search-actions">
+              <button
+                id="search-previous"
+                class="icon-button search-button"
+                type="button"
+                aria-label="Previous match"
+                title="Previous match"
+              >
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m6 14 6-6 6 6"></path>
+                </svg>
+              </button>
+              <button
+                id="search-next"
+                class="icon-button search-button"
+                type="button"
+                aria-label="Next match"
+                title="Next match"
+              >
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m6 10 6 6 6-6"></path>
+                </svg>
+              </button>
+              <button
+                id="search-close"
+                class="icon-button search-button"
+                type="button"
+                aria-label="Close search"
+                title="Close search"
+              >
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6 6 18"></path>
+                </svg>
+              </button>
+            </div>
+          </form>
+
+          <div
+            id="drop-overlay"
+            class="drop-overlay"
+            role="status"
+            aria-live="polite"
+            hidden
+          >
+            <div class="drop-card">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3v12"></path>
+                <path d="m7.5 10.5 4.5 4.5 4.5-4.5"></path>
+                <path d="M4 19.5h16"></path>
+              </svg>
+              <strong>Drop to open</strong>
+              <span>Markdown documents only</span>
+            </div>
+          </div>
+
+          <div
+            id="toast"
+            class="toast"
+            role="status"
+            aria-live="polite"
+            hidden
+          ></div>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

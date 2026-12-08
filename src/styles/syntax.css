@@ -1,0 +1,49 @@
+.document .shiki {
+  background: var(--code-bg) !important;
+}
+
+.document .shiki code {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  font-family: var(--font-mono);
+}
+
+.document .shiki,
+.document .shiki span {
+  color: var(--shiki-light);
+}
+
+:root[data-theme="dark"] .document .shiki,
+:root[data-theme="dark"] .document .shiki span {
+  color: var(--shiki-dark);
+}
+
+.document .shiki span {
+  font-style: var(--shiki-light-font-style, inherit);
+  font-weight: var(--shiki-light-font-weight, inherit);
+  text-decoration: var(--shiki-light-text-decoration, inherit);
+}
+
+:root[data-theme="dark"] .document .shiki span {
+  font-style: var(--shiki-dark-font-style, inherit);
+  font-weight: var(--shiki-dark-font-weight, inherit);
+  text-decoration: var(--shiki-dark-text-decoration, inherit);
+}
+
+.document .shiki .search-match,
+.document .shiki .search-match * {
+  background: var(--mark) !important;
+  color: var(--mark-text) !important;
+}
+
+.document .shiki .search-match.is-active,
+.document .shiki .search-match.is-active * {
+  background: var(--mark-active) !important;
+  color: var(--accent-contrast) !important;
+}
+
+.document .shiki .line {
+  display: inline-block;
+  width: 100%;
+}
