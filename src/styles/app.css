@@ -993,13 +993,11 @@
   position: absolute;
   top: 0;
   left: 0;
-  transform-origin: 0 0;
-  will-change: transform;
 }
 
 .diagram-viewer-content svg {
+  display: block;
   max-width: none !important;
-  height: auto;
 }
 
 .diagram-viewer-hint {

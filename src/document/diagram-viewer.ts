@@ -35,10 +35,12 @@ export class DiagramViewer {
   private panPoint: Point | null = null;
   private pinch: PinchState | null = null;
   private scale = 1;
+  private renderedScale = 0;
   private translateX = 0;
   private translateY = 0;
   private diagramWidth = 0;
   private diagramHeight = 0;
+  private svgElement: SVGSVGElement | null = null;
 
   constructor(doc: Document = document) {
     this.overlay = doc.createElement("div");
@@ -139,6 +141,8 @@ export class DiagramViewer {
 
     this.diagramWidth = size.width;
     this.diagramHeight = size.height;
+    this.svgElement = clone;
+    this.renderedScale = 0;
     this.content.replaceChildren(clone);
     this.returningFocus = focusedElement(block.ownerDocument) ?? block;
     this.visible = true;
@@ -157,6 +161,8 @@ export class DiagramViewer {
     this.overlay.hidden = true;
     this.overlay.dataset.panning = "false";
     this.content.replaceChildren();
+    this.svgElement = null;
+    this.renderedScale = 0;
     this.pointers.clear();
     this.pinch = null;
     this.panPoint = null;
@@ -318,7 +324,13 @@ export class DiagramViewer {
       rect.height,
     );
 
-    this.content.style.transform = `translate(${this.translateX}px, ${this.translateY}px) scale(${this.scale})`;
+    if (this.svgElement && this.scale !== this.renderedScale) {
+      this.svgElement.style.width = `${scaledWidth}px`;
+      this.svgElement.style.height = `${scaledHeight}px`;
+      this.renderedScale = this.scale;
+    }
+
+    this.content.style.transform = `translate(${this.translateX}px, ${this.translateY}px)`;
     this.zoomLabel.textContent = `${Math.round(this.scale * 100)}%`;
   }
 

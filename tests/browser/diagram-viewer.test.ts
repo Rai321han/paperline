@@ -47,11 +47,22 @@ describe("DiagramViewer", () => {
     expect(viewer.isOpen()).toBe(true);
 
     const fitted = zoomValue(overlay as HTMLElement);
+    const svg = overlay?.querySelector<SVGSVGElement>(
+      ".diagram-viewer-content svg",
+    );
+    const fittedWidth = Number.parseFloat(svg?.style.width ?? "0");
     const zoomIn = overlay?.querySelector<HTMLButtonElement>(
       '[data-viewer-action="zoom-in"]',
     );
     zoomIn?.click();
     expect(zoomValue(overlay as HTMLElement)).toBeGreaterThan(fitted);
+    expect(Number.parseFloat(svg?.style.width ?? "0")).toBeGreaterThan(
+      fittedWidth,
+    );
+    expect(
+      overlay?.querySelector<HTMLElement>(".diagram-viewer-content")?.style
+        .transform,
+    ).not.toContain("scale(");
 
     overlay
       ?.querySelector<HTMLButtonElement>('[data-viewer-action="fit"]')
