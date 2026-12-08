@@ -22,6 +22,7 @@ describe("MermaidRenderer", () => {
     expect(svg?.getAttribute("role")).toBe("img");
     expect(svg?.querySelector("script")).toBeNull();
     expect(svg?.querySelector("foreignObject")).toBeNull();
+    expect(svg?.getAttribute("viewBox")).toBeTruthy();
     expect(svg?.textContent).toContain("Read quietly");
   });
 

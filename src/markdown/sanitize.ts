@@ -166,6 +166,5 @@ export function sanitizeDiagramSvg(svg: string): string {
     ADD_TAGS: ["style", "use", "text", "tspan", "textPath", "glyph", "marker", "pattern", "defs", "symbol", "clipPath", "mask", "filter", "linearGradient", "radialGradient", "stop"],
     ALLOW_DATA_ATTR: true,
     ALLOW_UNKNOWN_PROTOCOLS: false,
-    ALLOWED_URI_REGEXP: /^(?:#|https?:)/i,
   });
 }

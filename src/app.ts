@@ -2,6 +2,7 @@ import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 
+import { DiagramViewer } from "./document/diagram-viewer";
 import { OutlineController, extractOutline } from "./document/outline";
 import { DocumentSearch } from "./document/search";
 import { highlightCodeBlocks } from "./highlight/shiki";
@@ -110,6 +111,7 @@ export class PaperlineApp {
   private readonly outline: OutlineController;
   private readonly search: DocumentSearch;
   private readonly mermaid = new MermaidRenderer();
+  private readonly diagramViewer = new DiagramViewer();
   private readonly unlisteners: UnlistenFn[] = [];
   private readonly compactQuery: MediaQueryList | null;
   private currentDocument: DocumentPayload | null = null;
@@ -373,6 +375,7 @@ export class PaperlineApp {
       readerScroll: this.elements.readerScroll,
     };
 
+    this.diagramViewer.close();
     this.closeSearch(false);
     this.currentDocument = payload;
     this.currentDiagrams = result.diagrams;
@@ -478,6 +481,13 @@ export class PaperlineApp {
     if (copyButton) {
       event.preventDefault();
       void this.copyCodeBlock(copyButton);
+      return;
+    }
+
+    const diagram = target.closest<HTMLElement>(".diagram-block");
+    if (diagram?.dataset.diagramState === "ready") {
+      event.preventDefault();
+      this.diagramViewer.open(diagram);
       return;
     }
 
@@ -659,6 +669,23 @@ export class PaperlineApp {
   }
 
   private handleKeyDown = (event: KeyboardEvent): void => {
+    if (this.diagramViewer.isOpen()) {
+      this.diagramViewer.handleKeyDown(event);
+      return;
+    }
+
+    const target = event.target;
+    if (target instanceof Element) {
+      const diagram = target.closest<HTMLElement>(
+        '.diagram-block[data-diagram-state="ready"]',
+      );
+      if (diagram && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        this.diagramViewer.open(diagram);
+        return;
+      }
+    }
+
     const action = getShortcutAction(event);
     if (!action) {
       return;
@@ -926,6 +953,7 @@ export class PaperlineApp {
     );
     this.theme.destroy();
     this.outline.destroy();
+    this.diagramViewer.destroy();
     for (const unlisten of this.unlisteners) {
       void unlisten();
     }

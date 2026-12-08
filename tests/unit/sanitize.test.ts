@@ -123,6 +123,18 @@ describe("sanitizeDiagramSvg", () => {
     expect(container.querySelector("image")?.hasAttribute("href")).toBe(false);
   });
 
+  it("preserves diagram geometry so the SVG is not blank", () => {
+    const svg = sanitizeDiagramSvg(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="4 4 360 56" role="graphics-document document"><rect width="10" height="10" /></svg>',
+    );
+    const container = document.createElement("div");
+    container.innerHTML = svg;
+
+    const element = container.querySelector("svg");
+    expect(element?.getAttribute("width")).toBe("100%");
+    expect(element?.getAttribute("viewBox")).toBe("4 4 360 56");
+  });
+
   it("removes CSS URLs from inline styles", () => {
     const svg = sanitizeDiagramSvg(
       '<svg xmlns="http://www.w3.org/2000/svg"><rect style="fill:url(https://example.com/x)" /></svg>',

@@ -911,6 +911,120 @@
   background: var(--overlay);
 }
 
+.diagram-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  background: color-mix(in srgb, var(--bg) 95%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.diagram-viewer-bar {
+  display: flex;
+  height: 56px;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 16px 0 20px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+}
+
+.diagram-viewer-title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.diagram-zoom-label {
+  min-width: 42px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+.diagram-viewer-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+}
+
+.diagram-viewer .icon-button {
+  width: 32px;
+  height: 32px;
+}
+
+.diagram-fit-button {
+  height: 32px;
+  padding: 0 11px;
+  font-size: 11.5px;
+}
+
+.diagram-viewer-divider {
+  width: 1px;
+  height: 20px;
+  margin: 0 3px;
+  background: var(--border);
+}
+
+.diagram-viewer-viewport {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.diagram-viewer[data-panning="true"] .diagram-viewer-viewport {
+  cursor: grabbing;
+}
+
+.diagram-viewer-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.diagram-viewer-content svg {
+  max-width: none !important;
+  height: auto;
+}
+
+.diagram-viewer-hint {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-raised) 88%, transparent);
+  color: var(--faint);
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  letter-spacing: 0.01em;
+  pointer-events: none;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 620px) {
+  .diagram-viewer-hint {
+    display: none;
+  }
+}
+
 .spinner {
   display: inline-block;
   width: 15px;

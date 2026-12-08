@@ -411,6 +411,27 @@
   box-shadow: var(--shadow-sm);
 }
 
+.document .diagram-block[data-diagram-state="ready"] {
+  cursor: zoom-in;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.document .diagram-block[data-diagram-state="ready"]:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.document .diagram-block[data-diagram-state="ready"]:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.document .diagram-block[data-diagram-state="ready"] .diagram-stage svg {
+  pointer-events: none;
+}
+
 .document .diagram-stage {
   display: flex;
   min-height: 148px;
