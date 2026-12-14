@@ -14,8 +14,8 @@
   color: var(--shiki-light);
 }
 
-:root[data-theme="dark"] .document .shiki,
-:root[data-theme="dark"] .document .shiki span {
+:root[data-tone="dark"] .document .shiki,
+:root[data-tone="dark"] .document .shiki span {
   color: var(--shiki-dark);
 }
 
@@ -25,7 +25,7 @@
   text-decoration: var(--shiki-light-text-decoration, inherit);
 }
 
-:root[data-theme="dark"] .document .shiki span {
+:root[data-tone="dark"] .document .shiki span {
   font-style: var(--shiki-dark-font-style, inherit);
   font-weight: var(--shiki-dark-font-weight, inherit);
   text-decoration: var(--shiki-dark-text-decoration, inherit);

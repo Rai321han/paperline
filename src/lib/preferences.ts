@@ -14,7 +14,20 @@ export const DEFAULT_PREFERENCES: Readonly<Preferences> = Object.freeze({
 type StorageLike = Pick<Storage, "getItem" | "setItem">;
 type PreferencesListener = (preferences: Preferences) => void;
 
-const THEMES: readonly ThemePreference[] = ["system", "light", "dark"];
+const THEMES: readonly ThemePreference[] = [
+  "system",
+  "light",
+  "dark",
+  "catppuccin-latte",
+  "catppuccin-frappe",
+  "catppuccin-macchiato",
+  "catppuccin-mocha",
+  "tokyo-night",
+  "tokyo-night-storm",
+  "tokyo-night-light",
+  "gruvbox-dark",
+  "gruvbox-light",
+];
 
 function clamp(value: number, minimum: number, maximum: number): number {
   return Math.min(maximum, Math.max(minimum, value));

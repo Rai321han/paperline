@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { ThemeController, resolveTheme } from "../../src/lib/theme";
+import { ThemeController, resolveTheme, resolveThemeName } from "../../src/lib/theme";
 import { DEFAULT_PREFERENCES } from "../../src/lib/preferences";
 
 function fakeMedia(matches: boolean) {
@@ -38,6 +38,27 @@ describe("resolveTheme", () => {
     expect(resolveTheme("light", true)).toBe("light");
     expect(resolveTheme("dark", false)).toBe("dark");
   });
+
+  it("returns the tone for named themes", () => {
+    expect(resolveTheme("catppuccin-mocha", false)).toBe("dark");
+    expect(resolveTheme("catppuccin-latte", true)).toBe("light");
+    expect(resolveTheme("tokyo-night-light", true)).toBe("light");
+    expect(resolveTheme("gruvbox-dark", false)).toBe("dark");
+  });
+});
+
+describe("resolveThemeName", () => {
+  it("maps named themes to themselves", () => {
+    expect(resolveThemeName("catppuccin-mocha", false)).toBe(
+      "catppuccin-mocha",
+    );
+    expect(resolveThemeName("gruvbox-light", true)).toBe("gruvbox-light");
+  });
+
+  it("resolves system to the base palette", () => {
+    expect(resolveThemeName("system", true)).toBe("dark");
+    expect(resolveThemeName("system", false)).toBe("light");
+  });
 });
 
 describe("ThemeController", () => {
@@ -53,6 +74,29 @@ describe("ThemeController", () => {
     expect(
       document.querySelector('meta[name="theme-color"]')?.getAttribute("content"),
     ).toBe("#171512");
+
+    controller.destroy();
+    document.head.innerHTML = "";
+  });
+
+  it("applies a named theme with its tone and theme color", () => {
+    document.head.innerHTML =
+      '<meta name="theme-color" content="#000000">';
+    const root = document.documentElement;
+    const controller = new ThemeController(
+      "catppuccin-mocha",
+      root,
+      fakeMedia(false).media,
+    );
+
+    expect(controller.getResolved()).toBe("dark");
+    expect(controller.getTheme()).toBe("catppuccin-mocha");
+    expect(root.dataset.theme).toBe("catppuccin-mocha");
+    expect(root.dataset.tone).toBe("dark");
+    expect(root.style.colorScheme).toBe("dark");
+    expect(
+      document.querySelector('meta[name="theme-color"]')?.getAttribute("content"),
+    ).toBe("#1e1e2e");
 
     controller.destroy();
     document.head.innerHTML = "";

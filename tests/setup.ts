@@ -38,5 +38,6 @@ afterEach(() => {
   localStorage.clear();
   document.body.replaceChildren();
   document.documentElement.removeAttribute("data-theme");
+  document.documentElement.removeAttribute("data-tone");
   document.documentElement.removeAttribute("style");
 });

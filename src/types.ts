@@ -1,4 +1,17 @@
-export type ThemePreference = "system" | "light" | "dark";
+export type ThemePreference =
+  | "system"
+  | "light"
+  | "dark"
+  | "catppuccin-latte"
+  | "catppuccin-frappe"
+  | "catppuccin-macchiato"
+  | "catppuccin-mocha"
+  | "tokyo-night"
+  | "tokyo-night-storm"
+  | "tokyo-night-light"
+  | "gruvbox-dark"
+  | "gruvbox-light";
+export type ThemeName = Exclude<ThemePreference, "system">;
 export type ResolvedTheme = "light" | "dark";
 
 export type FontFamily = "system" | "inter" | "serif" | "bengali" | "mono";

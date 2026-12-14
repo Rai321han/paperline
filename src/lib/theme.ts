@@ -1,6 +1,7 @@
 import type {
   Preferences,
   ResolvedTheme,
+  ThemeName,
   ThemePreference,
 } from "../types";
 
@@ -9,15 +10,49 @@ type ThemeListener = (
   preference: ThemePreference,
 ) => void;
 
-const THEME_COLORS: Record<ResolvedTheme, string> = {
+const THEME_TONES: Record<ThemeName, ResolvedTheme> = {
+  light: "light",
+  dark: "dark",
+  "catppuccin-latte": "light",
+  "catppuccin-frappe": "dark",
+  "catppuccin-macchiato": "dark",
+  "catppuccin-mocha": "dark",
+  "tokyo-night": "dark",
+  "tokyo-night-storm": "dark",
+  "tokyo-night-light": "light",
+  "gruvbox-dark": "dark",
+  "gruvbox-light": "light",
+};
+
+const THEME_COLORS: Record<ThemeName, string> = {
   light: "#f6f3ec",
   dark: "#171512",
+  "catppuccin-latte": "#eff1f5",
+  "catppuccin-frappe": "#303446",
+  "catppuccin-macchiato": "#24273a",
+  "catppuccin-mocha": "#1e1e2e",
+  "tokyo-night": "#1a1b26",
+  "tokyo-night-storm": "#24283b",
+  "tokyo-night-light": "#d5d6db",
+  "gruvbox-dark": "#282828",
+  "gruvbox-light": "#fbf1c7",
 };
 
 export function resolveTheme(
   preference: ThemePreference,
   systemPrefersDark: boolean,
 ): ResolvedTheme {
+  if (preference === "system") {
+    return systemPrefersDark ? "dark" : "light";
+  }
+
+  return THEME_TONES[preference];
+}
+
+export function resolveThemeName(
+  preference: ThemePreference,
+  systemPrefersDark: boolean,
+): ThemeName {
   if (preference === "system") {
     return systemPrefersDark ? "dark" : "light";
   }
@@ -43,6 +78,10 @@ export class ThemeController {
 
   getResolved(): ResolvedTheme {
     return resolveTheme(this.preference, this.systemPrefersDark());
+  }
+
+  getTheme(): ThemeName {
+    return resolveThemeName(this.preference, this.systemPrefersDark());
   }
 
   getPreference(): ThemePreference {
@@ -86,14 +125,16 @@ export class ThemeController {
   }
 
   private apply(): void {
+    const theme = this.getTheme();
     const resolved = this.getResolved();
-    this.root.dataset.theme = resolved;
+    this.root.dataset.theme = theme;
+    this.root.dataset.tone = resolved;
     this.root.style.colorScheme = resolved;
 
     const meta = document.querySelector<HTMLMetaElement>(
       'meta[name="theme-color"]',
     );
-    meta?.setAttribute("content", THEME_COLORS[resolved]);
+    meta?.setAttribute("content", THEME_COLORS[theme]);
   }
 
   private emit(): void {

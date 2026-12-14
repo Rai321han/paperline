@@ -69,30 +69,20 @@
 
         <div class="topbar-actions">
           <button
-            id="theme-toggle"
-            class="button button-quiet theme-button"
+            id="settings-toggle"
+            class="icon-button settings-toggle"
             type="button"
-            aria-label="Theme: System"
-            title="Change theme"
+            aria-label="Open settings"
+            aria-controls="settings-panel"
+            aria-expanded="false"
+            title="Settings"
           >
-            <svg
-              class="icon theme-icon theme-icon-light"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="4"></circle>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
               <path
-                d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
               ></path>
             </svg>
-            <svg
-              class="icon theme-icon theme-icon-dark"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path d="M20.5 15.2A8.4 8.4 0 0 1 8.8 3.5 8.5 8.5 0 1 0 20.5 15.2Z"></path>
-            </svg>
-            <span id="theme-label">System</span>
           </button>
 
           <button
@@ -109,6 +99,122 @@
           </button>
         </div>
       </header>
+
+      <div id="settings-backdrop" class="settings-backdrop" hidden></div>
+      <section
+        id="settings-panel"
+        class="settings-panel"
+        role="dialog"
+        aria-labelledby="settings-heading"
+        hidden
+      >
+        <div class="settings-panel-header">
+          <h2 id="settings-heading" class="eyebrow">Settings</h2>
+          <button
+            id="settings-close"
+            class="icon-button"
+            type="button"
+            aria-label="Close settings"
+            title="Close settings"
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18"></path>
+            </svg>
+          </button>
+        </div>
+
+        <section class="reading-controls" aria-labelledby="reading-heading">
+          <div class="sidebar-heading-row">
+            <h3 id="reading-heading" class="eyebrow">Reading</h3>
+            <button
+              id="width-toggle"
+              class="text-button"
+              type="button"
+              title="Use wide measure"
+            >
+              Standard
+            </button>
+          </div>
+          <div class="font-controls" role="group" aria-label="Text size">
+            <button
+              id="font-decrease"
+              class="segment-button"
+              type="button"
+              aria-label="Decrease text size"
+              title="Decrease text size"
+            >
+              A−
+            </button>
+            <button
+              id="font-reset"
+              class="segment-button font-size-reset"
+              type="button"
+              aria-label="Reset text size"
+              title="Reset text size"
+            >
+              <span id="font-size-label">19</span>
+            </button>
+            <button
+              id="font-increase"
+              class="segment-button"
+              type="button"
+              aria-label="Increase text size"
+              title="Increase text size"
+            >
+              A+
+            </button>
+          </div>
+          <div class="font-select">
+            <label class="font-select-label" for="font-family-select">
+              Font
+            </label>
+            <div class="font-select-control">
+              <select
+                id="font-family-select"
+                class="font-family-select-input"
+                aria-label="Font family"
+              >
+                <option value="system">System</option>
+                <option value="inter">Inter</option>
+                <option value="serif">Serif</option>
+                <option value="bengali">Bengali</option>
+                <option value="mono">Mono</option>
+              </select>
+            </div>
+          </div>
+          <div class="font-select">
+            <label class="font-select-label" for="theme-select">
+              Theme
+            </label>
+            <div class="font-select-control">
+              <select
+                id="theme-select"
+                class="font-family-select-input"
+                aria-label="Color theme"
+              >
+                <option value="system">System</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+                <optgroup label="Catppuccin">
+                  <option value="catppuccin-latte">Latte</option>
+                  <option value="catppuccin-frappe">Frappé</option>
+                  <option value="catppuccin-macchiato">Macchiato</option>
+                  <option value="catppuccin-mocha">Mocha</option>
+                </optgroup>
+                <optgroup label="Tokyo Night">
+                  <option value="tokyo-night">Tokyo Night</option>
+                  <option value="tokyo-night-storm">Tokyo Night Storm</option>
+                  <option value="tokyo-night-light">Tokyo Night Light</option>
+                </optgroup>
+                <optgroup label="Gruvbox">
+                  <option value="gruvbox-dark">Gruvbox Dark</option>
+                  <option value="gruvbox-light">Gruvbox Light</option>
+                </optgroup>
+              </select>
+            </div>
+          </div>
+        </section>
+      </section>
 
       <div id="loading-bar" class="loading-bar" hidden></div>
 
@@ -157,67 +263,6 @@
               <p id="recent-empty" class="sidebar-empty">
                 Documents you open will appear here.
               </p>
-            </section>
-
-            <section class="reading-controls" aria-labelledby="reading-heading">
-              <div class="sidebar-heading-row">
-                <h2 id="reading-heading" class="eyebrow">Reading</h2>
-                <button
-                  id="width-toggle"
-                  class="text-button"
-                  type="button"
-                  title="Use wide measure"
-                >
-                  Standard
-                </button>
-              </div>
-              <div class="font-controls" role="group" aria-label="Text size">
-                <button
-                  id="font-decrease"
-                  class="segment-button"
-                  type="button"
-                  aria-label="Decrease text size"
-                  title="Decrease text size"
-                >
-                  A−
-                </button>
-                <button
-                  id="font-reset"
-                  class="segment-button font-size-reset"
-                  type="button"
-                  aria-label="Reset text size"
-                  title="Reset text size"
-                >
-                  <span id="font-size-label">19</span>
-                </button>
-                <button
-                  id="font-increase"
-                  class="segment-button"
-                  type="button"
-                  aria-label="Increase text size"
-                  title="Increase text size"
-                >
-                  A+
-                </button>
-              </div>
-              <div class="font-select">
-                <label class="font-select-label" for="font-family-select">
-                  Font
-                </label>
-                <div class="font-select-control">
-                  <select
-                    id="font-family-select"
-                    class="font-family-select-input"
-                    aria-label="Font family"
-                  >
-                    <option value="system">System</option>
-                    <option value="inter">Inter</option>
-                    <option value="serif">Serif</option>
-                    <option value="bengali">Bengali</option>
-                    <option value="mono">Mono</option>
-                  </select>
-                </div>
-              </div>
             </section>
           </div>
         </aside>

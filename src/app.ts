@@ -46,13 +46,6 @@ import type {
   ToastTone,
 } from "./types";
 
-const THEME_LABELS: Record<ThemePreference, string> = {
-  system: "System",
-  light: "Light",
-  dark: "Dark",
-};
-
-const THEME_ORDER: ThemePreference[] = ["system", "light", "dark"];
 const READING_FONTS: Record<FontFamily, string> = {
   system: `ui-serif, "Iowan Old Style", "Palatino Linotype", Georgia, "Noto Serif Bengali Variable", serif`,
   inter: `"Inter Variable", "Noto Serif Bengali Variable", ui-sans-serif, system-ui, sans-serif`,
@@ -81,8 +74,11 @@ interface AppElements {
   documentTitle: HTMLElement;
   documentDetail: HTMLElement;
   loadingBar: HTMLDivElement;
-  themeToggle: HTMLButtonElement;
-  themeLabel: HTMLElement;
+  themeSelect: HTMLSelectElement;
+  settingsToggle: HTMLButtonElement;
+  settingsPanel: HTMLElement;
+  settingsClose: HTMLButtonElement;
+  settingsBackdrop: HTMLDivElement;
   fontDecrease: HTMLButtonElement;
   fontReset: HTMLButtonElement;
   fontIncrease: HTMLButtonElement;
@@ -156,6 +152,7 @@ export class PaperlineApp {
     // Initialize UI control values from preferences
     this.elements.fontFamilySelect.value =
       this.preferences.get().fontFamily;
+    this.elements.themeSelect.value = this.preferences.get().theme;
 
     this.recents.subscribe(() => {
       this.renderRecents();
@@ -168,6 +165,7 @@ export class PaperlineApp {
 
       // Sync UI control values when preferences change
       this.elements.fontFamilySelect.value = preferences.fontFamily;
+      this.elements.themeSelect.value = preferences.theme;
     });
 
     this.theme.subscribe((resolved) => {
@@ -194,8 +192,14 @@ export class PaperlineApp {
     this.elements.emptyOpen.addEventListener("click", () => {
       void this.pickDocument();
     });
-    this.elements.themeToggle.addEventListener("click", () => {
-      this.cycleTheme();
+    this.elements.settingsToggle.addEventListener("click", () => {
+      this.toggleSettings();
+    });
+    this.elements.settingsClose.addEventListener("click", () => {
+      this.closeSettings(true);
+    });
+    this.elements.settingsBackdrop.addEventListener("click", () => {
+      this.closeSettings(true);
     });
     this.elements.sidebarToggle.addEventListener("click", () => {
       this.toggleSidebar();
@@ -223,6 +227,13 @@ export class PaperlineApp {
       }
       const value = target.value;
       this.preferences.update({ fontFamily: value as FontFamily });
+    });
+    this.elements.themeSelect.addEventListener("change", (event) => {
+      const target = event.target as HTMLSelectElement | null;
+      if (!target) {
+        return;
+      }
+      this.preferences.update({ theme: target.value as ThemePreference });
     });
     this.elements.widthToggle.addEventListener("click", () => {
       this.toggleContentWidth();
@@ -731,7 +742,10 @@ export class PaperlineApp {
     }
 
     if (action === "close") {
-      if (!this.elements.searchBar.hidden) {
+      if (!this.elements.settingsPanel.hidden) {
+        event.preventDefault();
+        this.closeSettings(true);
+      } else if (!this.elements.searchBar.hidden) {
         event.preventDefault();
         this.closeSearch(true);
       } else if (this.isCompact() && this.mobileSidebarOpen) {
@@ -772,12 +786,31 @@ export class PaperlineApp {
     }
   }
 
-  private cycleTheme(): void {
-    const current = this.preferences.get().theme;
-    const index = THEME_ORDER.indexOf(current);
-    const next = THEME_ORDER[(index + 1) % THEME_ORDER.length];
-    if (next) {
-      this.preferences.update({ theme: next });
+  private openSettings(): void {
+    this.elements.settingsPanel.hidden = false;
+    this.elements.settingsBackdrop.hidden = false;
+    this.elements.settingsToggle.setAttribute("aria-expanded", "true");
+    this.elements.settingsClose.focus({ preventScroll: true });
+  }
+
+  private closeSettings(restoreFocus = false): void {
+    if (this.elements.settingsPanel.hidden) {
+      return;
+    }
+
+    this.elements.settingsPanel.hidden = true;
+    this.elements.settingsBackdrop.hidden = true;
+    this.elements.settingsToggle.setAttribute("aria-expanded", "false");
+    if (restoreFocus) {
+      this.elements.settingsToggle.focus({ preventScroll: true });
+    }
+  }
+
+  private toggleSettings(): void {
+    if (this.elements.settingsPanel.hidden) {
+      this.openSettings();
+    } else {
+      this.closeSettings(true);
     }
   }
 
@@ -894,17 +927,7 @@ export class PaperlineApp {
   }
 
   private updateThemeControls(): void {
-    const preference = this.theme.getPreference();
-    const label = THEME_LABELS[preference];
-    const index = THEME_ORDER.indexOf(preference);
-    const next = THEME_ORDER[(index + 1) % THEME_ORDER.length] ?? "system";
-
-    this.elements.themeLabel.textContent = label;
-    this.elements.themeToggle.setAttribute(
-      "aria-label",
-      `Theme: ${label}. Switch to ${THEME_LABELS[next]}.`,
-    );
-    this.elements.themeToggle.title = `Switch to ${THEME_LABELS[next]} theme`;
+    this.elements.themeSelect.value = this.theme.getPreference();
   }
 
   private renderRecents(): void {
@@ -1017,8 +1040,11 @@ function getElements(): AppElements {
     documentTitle: byId<HTMLElement>("document-title"),
     documentDetail: byId<HTMLElement>("document-detail"),
     loadingBar: byId<HTMLDivElement>("loading-bar"),
-    themeToggle: byId<HTMLButtonElement>("theme-toggle"),
-    themeLabel: byId<HTMLElement>("theme-label"),
+    themeSelect: byId<HTMLSelectElement>("theme-select"),
+    settingsToggle: byId<HTMLButtonElement>("settings-toggle"),
+    settingsPanel: byId<HTMLElement>("settings-panel"),
+    settingsClose: byId<HTMLButtonElement>("settings-close"),
+    settingsBackdrop: byId<HTMLDivElement>("settings-backdrop"),
     fontDecrease: byId<HTMLButtonElement>("font-decrease"),
     fontReset: byId<HTMLButtonElement>("font-reset"),
     fontIncrease: byId<HTMLButtonElement>("font-increase"),
